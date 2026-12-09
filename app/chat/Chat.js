@@ -6,6 +6,8 @@ import { useRouter } from "next/navigation";
 export default function Chat({ username }) {
   const router = useRouter();
   const [messages, setMessages] = useState([]);
+  const [text, setText] = useState("");
+  const [sending, setSending] = useState(false);
 
   async function loadMessages() {
     const res = await fetch("/api/messages", { cache: "no-store" });
@@ -18,7 +20,26 @@ export default function Chat({ username }) {
 
   useEffect(() => {
     loadMessages();
+    // Simple polling: ask the server for new messages every 3 seconds
+    const timer = setInterval(loadMessages, 3000);
+    return () => clearInterval(timer);
   }, []);
+
+  async function sendMessage(e) {
+    e.preventDefault();
+    if (!text.trim()) return;
+    setSending(true);
+    const res = await fetch("/api/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text }),
+    });
+    setSending(false);
+    if (res.ok) {
+      setText("");
+      loadMessages();
+    }
+  }
 
   async function logout() {
     await fetch("/api/logout", { method: "POST" });
@@ -45,6 +66,16 @@ export default function Chat({ username }) {
         ))}
         {messages.length === 0 && <li>No messages yet.</li>}
       </ul>
+
+      <form onSubmit={sendMessage}>
+        <input
+          placeholder="Write a message..."
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          maxLength={500}
+        />
+        <button type="submit" disabled={sending}>Send</button>
+      </form>
     </main>
   );
 }

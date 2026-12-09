@@ -21,3 +21,18 @@ export async function GET() {
 
   return Response.json({ messages });
 }
+
+export async function POST(request) {
+  const userId = await getSessionUserId();
+  if (!userId) return Response.json({ error: "Not logged in" }, { status: 401 });
+
+  const { text } = await request.json().catch(() => ({}));
+  const clean = typeof text === "string" ? text.trim() : "";
+
+  if (!clean || clean.length > 500) {
+    return Response.json({ error: "Message must be 1-500 characters" }, { status: 400 });
+  }
+
+  await prisma.message.create({ data: { text: clean, userId } });
+  return Response.json({ ok: true });
+}
