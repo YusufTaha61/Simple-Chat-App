@@ -1,3 +1,5 @@
+import "./globals.css";
+
 export const metadata = {
   title: "Simple Chat",
   description: "A very simple chat app",

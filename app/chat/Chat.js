@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function Chat({ username }) {
@@ -8,6 +8,7 @@ export default function Chat({ username }) {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [sending, setSending] = useState(false);
+  const listRef = useRef(null);
 
   async function loadMessages() {
     const res = await fetch("/api/messages", { cache: "no-store" });
@@ -24,6 +25,11 @@ export default function Chat({ username }) {
     const timer = setInterval(loadMessages, 3000);
     return () => clearInterval(timer);
   }, []);
+
+  // Keep the list scrolled to the newest message
+  useEffect(() => {
+    if (listRef.current) listRef.current.scrollTop = listRef.current.scrollHeight;
+  }, [messages.length]);
 
   async function sendMessage(e) {
     e.preventDefault();
@@ -56,7 +62,7 @@ export default function Chat({ username }) {
         </span>
       </header>
 
-      <ul>
+      <ul ref={listRef}>
         {messages.map((m) => (
           <li key={m.id}>
             <strong>{m.username}</strong>{" "}

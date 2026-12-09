@@ -57,7 +57,7 @@ export default function AuthForm({ mode }) {
           {loading ? "Please wait..." : isLogin ? "Log in" : "Register"}
         </button>
       </form>
-      {error && <p>{error}</p>}
+      {error && <p className="error">{error}</p>}
       <p>
         {isLogin ? (
           <>No account? <Link href="/register">Register</Link></>
